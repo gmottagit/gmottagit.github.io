@@ -93,17 +93,24 @@ footer{text-align:center;color:var(--muted);font:13px var(--mono);margin-top:28p
 .atalhos button:hover,.atalhos button:focus-visible{border-color:var(--cyan)}
 section{scroll-margin-top:12px;transition:border-color .3s,box-shadow .3s}
 section.destaque{border-color:var(--green);box-shadow:0 0 24px var(--green)}
-#estrelas.frente{z-index:10;pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+#legenda{position:fixed;left:16px;right:16px;bottom:20px;z-index:11;pointer-events:none;max-width:560px;margin:0 auto;padding:12px 16px;border:1px solid var(--green);border-radius:10px;background:var(--bg);font:14px/1.6 var(--mono);text-align:center}
+#fx[hidden],#legenda[hidden]{display:none}
+.atalhos span{flex-basis:100%;color:var(--muted);font:12px var(--mono)}
+.flutuar main>section,.flutuar nav a,.flutuar .avatar{animation:flutuar 2.4s ease-in-out infinite alternate}
+.flutuar main>section:nth-of-type(even){animation-delay:-1.2s}
+@keyframes flutuar{from{transform:translateY(-10px) rotate(-1deg)}to{transform:translateY(10px) rotate(1deg)}}
 </style>
 </head>
 <body>
 <canvas id="estrelas" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true" hidden></canvas>
+<div id="legenda" role="status" hidden></div>
 <main>
 <header>
   <img class="avatar" src="foto.jpg" width="140" height="140" alt="Guilherme Motta Soares">
   <h1>Guilherme Motta Soares</h1>
   <p class="prompt">&gt; estudante de Ciência da Computação_</p>
-  <p>UFRJ · Iniciação científica no Laboratório do Futuro (COPPE/UFRJ)</p>
   <nav aria-label="Meus links">
     <a href="https://www.linkedin.com/in/guilherme-motta-soares-452bbb376/" rel="me">in/ LinkedIn</a>
     <a href="https://github.com/gmottagit" rel="me">&lt;/&gt; GitHub</a>
@@ -147,9 +154,10 @@ section.destaque{border-color:var(--green);box-shadow:0 0 24px var(--green)}
   <h2>terminal</h2>
   <div class="corpo">
     <pre id="saida" aria-live="polite">Este terminal controla o site. Digite "ajuda" ou toque em um comando.</pre>
-    <div class="atalhos">
-      <button type="button">ajuda</button><button type="button">matrix</button><button type="button">warp</button><button type="button">tema roxo</button><button type="button">sobre</button>
-    </div>
+    <div class="atalhos"><span>ficção</span><button type="button" data-cmd="matrix">Matrix</button><button type="button" data-cmd="warp">Star Trek</button><button type="button" data-cmd="star wars">Star Wars</button><button type="button" data-cmd="blade runner">Blade Runner</button><button type="button" data-cmd="tres corpos">Três Corpos</button><button type="button" data-cmd="fundacao">Fundação</button><button type="button" data-cmd="duna">Duna</button><button type="button" data-cmd="hal">2001</button><button type="button" data-cmd="42">Mochileiro</button></div>
+    <div class="atalhos"><span>tema</span><button type="button" data-cmd="tema verde">verde</button><button type="button" data-cmd="tema azul">azul</button><button type="button" data-cmd="tema roxo">roxo</button><button type="button" data-cmd="tema ambar">ambar</button><button type="button" data-cmd="tema claro">claro</button></div>
+    <div class="atalhos"><span>ir para</span><button type="button" data-cmd="sobre">sobre</button><button type="button" data-cmd="experiencia">experiência</button><button type="button" data-cmd="habilidades">habilidades</button><button type="button" data-cmd="formacao">formação</button></div>
+    <div class="atalhos"><span>sistema</span><button type="button" data-cmd="ajuda">ajuda</button><button type="button" data-cmd="parar">parar efeito</button><button type="button" data-cmd="limpar">limpar</button><button type="button" data-cmd="reset">reset</button></div>
     <form id="term"><label for="cmd">$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Comando do terminal"></form>
   </div>
 </section>
@@ -167,89 +175,183 @@ const temas = {
 };
 const secoes = ["sobre", "experiencia", "habilidades", "formacao"];
 const raiz = document.documentElement, saida = document.getElementById("saida"), campo = document.getElementById("cmd");
-const tela = document.getElementById("estrelas"), ctx = tela.getContext("2d");
+const fundo = document.getElementById("estrelas"), cf = fundo.getContext("2d");
+const tela = document.getElementById("fx"), ctx = tela.getContext("2d");
+const legenda = document.getElementById("legenda");
 const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let estrelas = [], modo = "estrelas", colunas = [], fim, quadro;
+let estrelas = [], fim, quadro, atual = null;
+const sorte = (n) => Math.random() * n;
+const cor = (nome) => getComputedStyle(raiz).getPropertyValue(nome).trim();
 
-function cor(nome) { return getComputedStyle(raiz).getPropertyValue(nome).trim(); }
 function criar() {
-  tela.width = innerWidth; tela.height = innerHeight;
-  estrelas = Array.from({length: Math.min(180, innerWidth / 6)}, () => ({x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 1.4 + .3}));
-  colunas = Array.from({length: Math.ceil(innerWidth / 16)}, () => Math.random() * -40);
+  fundo.width = tela.width = innerWidth; fundo.height = tela.height = innerHeight;
+  estrelas = Array.from({length: Math.min(180, innerWidth / 6)}, () => ({x: sorte(innerWidth), y: sorte(innerHeight), r: sorte(1.4) + .3}));
 }
-function desenhar() {
-  if (modo === "matrix") {
-    ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(0, 0, tela.width, tela.height);
-    ctx.fillStyle = cor("--green"); ctx.font = "16px monospace";
-    colunas.forEach((y, i) => {
-      ctx.fillText(Math.random() < .5 ? "0" : "1", i * 16, y * 16);
-      colunas[i] = y * 16 > tela.height && Math.random() > .95 ? 0 : y + 1;
-    });
-  } else if (modo === "warp") {
-    const cx = tela.width / 2, cy = tela.height / 2;
-    ctx.fillStyle = "rgba(0,0,10,.3)"; ctx.fillRect(0, 0, tela.width, tela.height);
-    ctx.strokeStyle = "#cfe0ff";
-    for (const s of estrelas) {
-      const x = s.x, y = s.y;
-      s.x += (s.x - cx) * .08; s.y += (s.y - cy) * .08;
-      ctx.lineWidth = s.r; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(s.x, s.y); ctx.stroke();
-      if (s.x < 0 || s.x > tela.width || s.y < 0 || s.y > tela.height) {
-        s.x = cx + (Math.random() - .5) * 200; s.y = cy + (Math.random() - .5) * 200;
-      }
-    }
-  } else {
-    ctx.clearRect(0, 0, tela.width, tela.height); ctx.fillStyle = cor("--muted");
-    for (const s of estrelas) {
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
-      if (!parado) s.y = (s.y + s.r * .12) % tela.height;
-    }
+function ceu() {
+  cf.clearRect(0, 0, fundo.width, fundo.height); cf.fillStyle = cor("--muted");
+  for (const s of estrelas) {
+    cf.beginPath(); cf.arc(s.x, s.y, s.r, 0, 7); cf.fill();
+    if (!parado) s.y = (s.y + s.r * .12) % fundo.height;
   }
-  if (!parado) quadro = requestAnimationFrame(desenhar);
+  if (!parado) requestAnimationFrame(ceu);
 }
-function normal() {
-  clearTimeout(fim); modo = "estrelas"; tela.classList.remove("frente"); criar();
-  if (parado) desenhar();
+function apagar(rgb) { ctx.fillStyle = rgb; ctx.fillRect(0, 0, tela.width, tela.height); }
+function risco(x1, y1, x2, y2, c, l) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function bola(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+
+// cada efeito prepara o estado e devolve a função que desenha um quadro
+const efeitos = {
+  matrix() {
+    const col = Array.from({length: Math.ceil(tela.width / 16)}, () => -sorte(30));
+    return () => {
+      apagar("rgba(0,0,0,.12)"); ctx.fillStyle = "#5ef2a0"; ctx.font = "16px monospace";
+      col.forEach((y, i) => {
+        ctx.fillText(sorte(1) < .5 ? "0" : "1", i * 16, y * 16);
+        col[i] = y * 16 > tela.height && sorte(1) > .95 ? 0 : y + .6;
+      });
+    };
+  },
+  warp() {
+    const cx = tela.width / 2, cy = tela.height / 2;
+    const p = Array.from({length: 220}, () => ({x: sorte(tela.width), y: sorte(tela.height)}));
+    return () => {
+      apagar("rgba(0,0,12,.3)");
+      for (const s of p) {
+        const x = s.x, y = s.y;
+        s.x += (x - cx) * .07; s.y += (y - cy) * .07;
+        risco(x, y, s.x, s.y, "#cfe0ff", 1.5);
+        if (s.x < 0 || s.x > tela.width || s.y < 0 || s.y > tela.height) { s.x = cx + sorte(200) - 100; s.y = cy + sorte(200) - 100; }
+      }
+    };
+  },
+  chuva() {
+    const p = Array.from({length: 240}, () => ({x: sorte(tela.width), y: sorte(tela.height), v: 9 + sorte(9)}));
+    return () => {
+      apagar("rgba(12,4,24,.45)");
+      p.forEach((g, i) => {
+        risco(g.x, g.y, g.x - 3, g.y + 18, i % 3 ? "#4fd8ff" : "#ff4fc3", 1.2);
+        g.y += g.v; g.x -= 1.5;
+        if (g.y > tela.height) { g.y = -20; g.x = sorte(tela.width + 60); }
+      });
+    };
+  },
+  corpos() {
+    const cx = tela.width / 2, cy = tela.height / 2, R = Math.min(cx, cy) * .55, v = 2, G = 1.732 * R * v * v;
+    const c = ["#ffd166", "#ff6b6b", "#6fd3ff"].map((tom, i) => {
+      const a = i * 2.094, k = .85 + sorte(.2);
+      return {x: R * Math.cos(a), y: R * Math.sin(a), vx: -Math.sin(a) * v * k, vy: Math.cos(a) * v * k, tom};
+    });
+    apagar("#02040b");
+    return () => {
+      apagar("rgba(2,4,11,.03)");
+      for (let passo = 0; passo < 3; passo++) {
+        for (const a of c) {
+          for (const b of c) {
+            if (a === b) continue;
+            const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy + 600, f = G / (d2 * Math.sqrt(d2));
+            a.vx += dx * f; a.vy += dy * f;
+          }
+          // puxão suave para o centro, para os sóis não escaparem da tela
+          const longe = Math.hypot(a.x, a.y);
+          if (longe > R * 1.3) { a.vx = a.vx * .98 - a.x / longe * .08; a.vy = a.vy * .98 - a.y / longe * .08; }
+        }
+        for (const a of c) { a.x += a.vx; a.y += a.vy; bola(cx + a.x, cy + a.y, 5, a.tom); }
+      }
+    };
+  },
+  fundacao() {
+    const n = 40, meio = tela.height / 2;
+    const linhas = Array.from({length: n}, () => ({y: meio, x: 0}));
+    apagar("#060a14");
+    return () => {
+      for (const l of linhas) {
+        if (l.x > tela.width) continue;
+        const x = l.x, y = l.y;
+        l.x += tela.width / 260; l.y += sorte(14) - 7 + (meio - l.y) * .004;
+        risco(x, y, l.x, l.y, "rgba(255,193,77,.55)", 1);
+      }
+    };
+  },
+  duna() {
+    const p = Array.from({length: 600}, () => ({x: sorte(tela.width), y: sorte(tela.height), v: 6 + sorte(12)}));
+    return (t) => {
+      apagar("rgba(60,32,8,.35)"); ctx.fillStyle = "#e8b26a";
+      for (const g of p) {
+        ctx.fillRect(g.x, g.y, g.v / 3, 1.5);
+        g.x += g.v; g.y += Math.sin((g.x + t) / 90) * 1.5;
+        if (g.x > tela.width) { g.x = -10; g.y = sorte(tela.height); }
+      }
+    };
+  }
+};
+
+function parar() {
+  clearTimeout(fim); cancelAnimationFrame(quadro); atual = null;
+  tela.hidden = true; legenda.hidden = true; document.body.classList.remove("flutuar");
 }
-function efeito(nome) {
-  if (parado) return "animações desativadas no seu aparelho.";
-  normal(); modo = nome; tela.classList.add("frente"); ctx.clearRect(0, 0, tela.width, tela.height);
-  fim = setTimeout(normal, 5000);
-  return nome === "matrix" ? "entrando na Matrix por 5 segundos..." : "velocidade de dobra por 5 segundos...";
+function mostrar(texto, nome) {
+  parar(); atual = nome;
+  legenda.textContent = texto; legenda.hidden = false;
+  if (efeitos[nome]) {
+    tela.hidden = false; ctx.clearRect(0, 0, tela.width, tela.height);
+    const desenhar = efeitos[nome]();
+    const laco = (t) => { desenhar(t); quadro = requestAnimationFrame(laco); };
+    quadro = requestAnimationFrame(laco);
+  }
+  if (nome === "flutuar") document.body.classList.add("flutuar");
+  fim = setTimeout(parar, 8000);
+  return texto;
 }
+
+const ovos = {
+  "matrix": ["Siga os zeros e uns. A realidade volta em 8 segundos.", "matrix"],
+  "warp": ["Star Trek: velocidade de dobra. Segure-se na ponte.", "warp"],
+  "star wars": ["A Força levantou a página. Concentre-se, jovem aprendiz.", "flutuar"],
+  "blade runner": ["Chove em neon. Teste de empatia: você parece humano... por enquanto.", "chuva"],
+  "tres corpos": ["Três Corpos: três sóis, uma gravidade e nenhuma previsão estável.", "corpos"],
+  "fundacao": ["Psico-história: 40 futuros possíveis. Hari Seldon pediria mais dados.", "fundacao"],
+  "duna": ["Tempestade de areia em Arrakis. Proteja a sua água.", "duna"],
+  "hal": ["HAL 9000: comportas fechadas. Hoje não vai dar, tripulante.", "alerta"],
+  "42": ["A resposta você já tem. Falta descobrir a pergunta. Leve sua toalha.", "toalha"]
+};
+const apelidos = {"star trek": "warp", "forca": "star wars", "3 corpos": "tres corpos", "3corpos": "tres corpos", "o problema dos tres corpos": "tres corpos", "foundation": "fundacao", "dune": "duna", "2001": "hal", "toalha": "42", "mochileiro": "42"};
+
 function tema(nome) {
   if (!Object.hasOwn(temas, nome)) return "temas: " + Object.keys(temas).join(", ");
   raiz.removeAttribute("style"); raiz.style.colorScheme = nome === "claro" ? "light" : "dark";
   for (const [k, v] of Object.entries(temas[nome])) raiz.style.setProperty(k, v);
-  if (parado) desenhar();
+  if (parado) ceu();
   return "tema " + nome + " aplicado.";
 }
 function ir(id) {
+  parar();
   const alvo = document.getElementById(id);
   alvo.scrollIntoView({behavior: parado ? "auto" : "smooth"});
   alvo.classList.add("destaque"); setTimeout(() => alvo.classList.remove("destaque"), 1800);
   return "abrindo " + id + "...";
 }
 function executar(texto) {
-  const c = texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  let c = texto.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
   if (!c) return;
   if (c === "limpar") { saida.textContent = ""; return; }
-  const [nome, arg] = c.split(/\s+/);
+  if (Object.hasOwn(apelidos, c)) c = apelidos[c];
   let r;
-  if (nome === "ajuda") r = "ir até: " + secoes.join(", ") + "\nvisual: tema [" + Object.keys(temas).join("|") + "], matrix, warp\nlinks: linkedin, github\noutros: reset, limpar, 42";
+  if (c === "ajuda") r = "ficção: " + Object.keys(ovos).join(", ") + "\nvisual: tema [" + Object.keys(temas).join("|") + "]\nir até: " + secoes.join(", ") + "\nlinks: linkedin, github\nsistema: parar, limpar, reset";
+  else if (Object.hasOwn(ovos, c)) r = mostrar(...ovos[c]);
   else if (secoes.includes(c)) r = ir(c);
-  else if (c === "matrix" || c === "warp") r = efeito(c);
-  else if (nome === "tema") r = tema(arg);
+  else if (c.startsWith("tema")) r = tema(c.slice(5));
   else if (Object.hasOwn(links, c)) { r = "abrindo " + c + "..."; window.open(links[c], "_blank", "noopener"); }
-  else if (c === "reset") { normal(); tema("verde"); r = "site restaurado."; }
-  else if (c === "42") r = "A resposta você já tem. Falta descobrir a pergunta.";
+  else if (c === "parar") { parar(); r = "efeito encerrado."; }
+  else if (c === "reset") { parar(); tema("verde"); r = "site restaurado."; }
   else r = "comando não encontrado. Tente: ajuda";
   saida.textContent += "\n$ " + c + "\n" + r;
   saida.scrollTop = saida.scrollHeight;
 }
-document.getElementById("term").addEventListener("submit", e => { e.preventDefault(); executar(campo.value); campo.value = ""; });
-document.querySelectorAll(".atalhos button").forEach(b => b.addEventListener("click", () => executar(b.textContent)));
-addEventListener("resize", () => { criar(); if (parado) desenhar(); });
-criar(); desenhar();
+document.getElementById("term").addEventListener("submit", e => { e.preventDefault(); executar(campo.value); campo.value = ""; campo.blur(); });
+document.querySelectorAll("[data-cmd]").forEach(b => b.addEventListener("click", () => executar(b.dataset.cmd)));
+addEventListener("keydown", e => { if (e.key === "Escape") parar(); });
+addEventListener("resize", () => { if (innerWidth !== fundo.width) { parar(); criar(); } if (parado) ceu(); });
+criar(); ceu();
 </script>
 </body>
 </html>
