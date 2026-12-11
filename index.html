@@ -158,7 +158,9 @@ section.destaque{border-color:var(--green);box-shadow:0 0 24px var(--green)}
   <h2>terminal</h2>
   <div class="corpo">
     <pre id="saida" aria-live="polite">Este terminal controla o site. Digite "ajuda" ou toque em um comando.</pre>
-    <div class="atalhos"><span>ficção</span><button type="button" data-cmd="matrix">Matrix</button><button type="button" data-cmd="star wars">Star Wars</button><button type="button" data-cmd="tres corpos">Três Corpos</button><button type="button" data-cmd="fundacao">Fundação</button><button type="button" data-cmd="hal">2001</button><button type="button" data-cmd="42">Mochileiro</button></div>
+    <div class="atalhos"><span>ficção</span><button type="button" data-cmd="matrix">Matrix</button><button type="button" data-cmd="star wars">Star Wars</button><button type="button" data-cmd="tres corpos">Três Corpos</button><button type="button" data-cmd="fundacao">Fundação</button><button type="button" data-cmd="hal">2001</button><button type="button" data-cmd="42">Mochileiro</button><button type="button" data-cmd="devoradores">Devoradores de Estrelas</button>
+<button type="button" data-cmd="interestelar">Interestelar</button>
+<button type="button" data-cmd="recursao">Recursão</button></div>
     <div class="atalhos"><span>tema</span><button type="button" data-cmd="tema verde">verde</button><button type="button" data-cmd="tema azul">azul</button><button type="button" data-cmd="tema roxo">roxo</button><button type="button" data-cmd="tema ambar">ambar</button><button type="button" data-cmd="tema claro">claro</button></div>
     <div class="atalhos"><span>ir para</span><button type="button" data-cmd="sobre">sobre</button><button type="button" data-cmd="experiencia">experiência</button><button type="button" data-cmd="habilidades">habilidades</button><button type="button" data-cmd="formacao">formação</button></div>
     <div class="atalhos"><span>sistema</span><button type="button" data-cmd="ajuda">ajuda</button><button type="button" data-cmd="parar">parar efeito</button><button type="button" data-cmd="limpar">limpar</button><button type="button" data-cmd="reset">reset</button></div>
@@ -261,7 +263,20 @@ const efeitos = {
       bola(tx, ty, 6, "#ffc14d"); texto("TERMINUS", Math.min(w - 40, Math.max(40, tx)), ty - 14, 13, "#ffc14d");
       texto("PLANO SELDON", cx, h * .09, 22, "#ffc14d");
       texto("ano " + ano + " E.F.", cx, h * .09 + 28, 16, "#ffffff");
-      const marco = ano >= 1000 ? "SEGUNDO IMPÉRIO" : mulo ? "O MULO: fora das previsões" : ano >= 50 && ano < 200 ? "1ª CRISE SELDON: Anacreon" : "";
+      const eventos = [
+  [50, "1ª CRISE SELDON: Anacreon"],
+  [80, "WIENIS: tentativa de tomar Terminus"],
+  [155, "HOBER MALLOW: crise de Korell"],
+  [195, "BEL RIOSE: campanha imperial"],
+  [270, "GILMER: GRANDE SAQUE DE TRANTOR"],
+  [310, "O MULO: conquista da Fundação"],
+  [377, "BUSCA PELA SEGUNDA FUNDAÇÃO"],
+  [498, "TREVIZE: escolha de Gaia"],
+  [499, "BUSCA PELA TERRA"],
+  [1000, "HORIZONTE DO SEGUNDO IMPÉRIO"]
+];
+
+const marco = [...eventos].reverse().find(e => ano >= e[0])?.[1] || "A FUNDAÇÃO FOI ESTABELECIDA";
       texto(marco, cx, h * .09 + 56, 15, mulo ? "#c99bff" : "#ffffff");
       const larg = Math.min(w - 48, 520), x0 = cx - larg / 2;
       texto("sem o Plano: 30.000 anos de barbárie", cx, h * .82, 13, "#ff8a8a");
@@ -294,6 +309,147 @@ const efeitos = {
     };
   }
 };
+
+Object.assign(efeitos, {
+  hailmary() {
+    const w = tela.width, h = tela.height;
+    const estrelas = Array.from({length: 100}, () => ({
+      x: sorte(w), y: sorte(h), r: sorte(1.8) + .3
+    }));
+
+    return (t) => {
+      const s = t / 1000;
+      apagar("#020713");
+
+      for (const e of estrelas) bola(e.x, e.y, e.r, "#b9d9ff");
+
+      const x = w * .5 + Math.sin(s * .35) * w * .08;
+      const y = h * .48;
+
+      // Estrela escurecida pelo Astrophage
+      const pulsar = 1 + Math.sin(s * 2) * .08;
+      bola(w * .76, h * .25, 38 * pulsar, "#e6a34a");
+      bola(w * .76, h * .25, 27 * pulsar, "#351c18");
+      ctx.strokeStyle = "#ffbd59";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(w * .76, h * .25, 43 * pulsar, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Nave Hail Mary
+      ctx.save();
+      ctx.translate(x, y + Math.sin(s) * 8);
+      ctx.rotate(-.15);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(-55, 0);
+      ctx.lineTo(28, -9);
+      ctx.lineTo(55, 0);
+      ctx.lineTo(28, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#6fd3ff";
+      ctx.fillRect(-35, -3, 18, 6);
+      ctx.restore();
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 22px monospace";
+      ctx.fillStyle = "#6fd3ff";
+      ctx.fillText("PROJECT HAIL MARY", w / 2, h * .13);
+      ctx.font = "15px monospace";
+      ctx.fillStyle = "#fff";
+      ctx.fillText("ASTROPHAGE DETECTED", w / 2, h * .13 + 28);
+      ctx.fillStyle = "#ffc14d";
+      ctx.fillText("Grace • Rocky • Tau Ceti", w / 2, h * .85);
+    };
+  },
+
+  interestelar() {
+    const w = tela.width, h = tela.height;
+    const cx = w / 2, cy = h / 2;
+    const estrelas = Array.from({length: 130}, () => ({
+      x: sorte(w), y: sorte(h), r: sorte(1.5) + .3
+    }));
+
+    return (t) => {
+      const s = t / 1000;
+      apagar("#010207");
+
+      for (const e of estrelas) bola(e.x, e.y, e.r, "#b9c9e8");
+
+      // Disco de acreção de Gargantua
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(s * .12);
+      ctx.strokeStyle = "#e9a34b";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.min(w, h) * .29, Math.min(w, h) * .09, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#fff0bd";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.min(w, h) * .23, Math.min(w, h) * .055, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      bola(0, 0, Math.min(w, h) * .105, "#000");
+      ctx.restore();
+
+      // Planeta de Miller
+      const px = cx + Math.cos(s * .55) * Math.min(w, h) * .36;
+      const py = cy + Math.sin(s * .55) * Math.min(w, h) * .15;
+      bola(px, py, 9, "#6fd3ff");
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 22px monospace";
+      ctx.fillStyle = "#e9a34b";
+      ctx.fillText("GARGANTUA", cx, h * .12);
+      ctx.font = "15px monospace";
+      ctx.fillStyle = "#fff";
+      ctx.fillText("1 HORA = 7 ANOS NA TERRA", cx, h * .12 + 28);
+      ctx.fillStyle = "#6fd3ff";
+      ctx.fillText("MILLER'S PLANET", cx, h * .88);
+    };
+  },
+
+  recursao() {
+    const w = tela.width, h = tela.height;
+    const cx = w / 2, cy = h / 2;
+
+    return (t) => {
+      const s = t / 1000;
+      apagar("rgba(3,5,15,.22)");
+
+      for (let i = 0; i < 9; i++) {
+        const r = 20 + i * Math.min(w, h) * .045;
+        ctx.beginPath();
+        ctx.ellipse(
+          cx, cy,
+          r * (1 + Math.sin(s + i * .5) * .08),
+          r * .48,
+          s * .15 + i * .12,
+          0, Math.PI * 2
+        );
+        ctx.strokeStyle = i % 2 ? "#6fd3ff" : "#c18aff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      bola(cx, cy, 8, "#fff");
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 22px monospace";
+      ctx.fillStyle = "#c18aff";
+      ctx.fillText("RECURSÃO", cx, h * .14);
+      ctx.font = "15px monospace";
+      ctx.fillStyle = "#fff";
+      ctx.fillText("A MEMÓRIA NÃO É UMA LINHA DO TEMPO", cx, h * .14 + 28);
+      ctx.fillStyle = "#6fd3ff";
+      ctx.fillText("HELENA SMITH • BARRY SUTTON", cx, h * .86);
+      ctx.fillStyle = "#c18aff";
+      ctx.fillText("TUDO ACONTECEU. TUDO ACONTECERÁ.", cx, h * .86 + 25);
+    };
+  }
+});
 
 function parar() {
   clearTimeout(fim); clearInterval(digitando); cancelAnimationFrame(quadro); atual = null;
@@ -328,9 +484,15 @@ const ovos = {
   "tres corpos": ["corpos", 10],
   "fundacao": ["fundacao", 13],
   "hal": ["hal", 8],
-  "42": ["mochileiro", 10]
+  "42": ["mochileiro", 10], 
+  "devoradores": ["hailmary", 12],
+  "interestelar": ["interestelar", 12],
+  "recursao": ["recursao", 12]
 };
-const apelidos = {"forca": "star wars", "anakin": "star wars", "3 corpos": "tres corpos", "3corpos": "tres corpos", "o problema dos tres corpos": "tres corpos", "foundation": "fundacao", "2001": "hal", "toalha": "42", "mochileiro": "42"};
+const apelidos = {"forca": "star wars", "anakin": "star wars", "3 corpos": "tres corpos", "3corpos": "tres corpos", "o problema dos tres corpos": "tres corpos", "foundation": "fundacao", "2001": "hal", "toalha": "42", "mochileiro": "42", "hail mary": "devoradores",
+"project hail mary": "devoradores",
+"recursão": "recursao",
+"recursion": "recursao"};
 
 function tema(nome) {
   if (!Object.hasOwn(temas, nome)) return "temas: " + Object.keys(temas).join(", ");
