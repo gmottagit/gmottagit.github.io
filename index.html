@@ -312,7 +312,6 @@ const marco = [...eventos].reverse().find(e => ano >= e[0])?.[1] || "A FUNDAÇÃ
 
 Object.assign(efeitos, {
   hailmary() {
-  hailmary() {
     const w = tela.width, h = tela.height;
     const stars = Array.from({length: 150}, () => ({
       x: sorte(w), y: sorte(h), r: sorte(1.4) + .25
@@ -437,7 +436,6 @@ Object.assign(efeitos, {
         Math.max(.65, Math.min(1.05, Math.min(w, h) / 500)), s);
     };
   }, 
-  },
   interestelar() {
     const w = tela.width, h = tela.height;
     const cx = w * .5, cy = h * .49;
@@ -539,7 +537,6 @@ Object.assign(efeitos, {
       faixaDisco(0, Math.PI, raio * .065, 1, -raio * .018);
     };
   }, 
-  },
   
   recursao() {
     const w = tela.width, h = tela.height;
