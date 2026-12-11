@@ -100,7 +100,10 @@ section.destaque{border-color:var(--green);box-shadow:0 0 24px var(--green)}
 #cena img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:10px}
 #cena figcaption{margin-top:14px;color:#fff;font:700 clamp(17px,4.6vw,22px)/1.45 system-ui,sans-serif}
 #cena code{font-family:var(--mono);background:#2a2f3a;padding:1px 6px;border-radius:5px}
-#cena.preta{background:#000}
+#cena.preta{background:#000;align-content:center;gap:28px}
+#cena .olho{width:min(34vw,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6c9 0 3%,#ffb347 6%,#ff2a1a 17%,#a30a06 40%,#2a0202 60%,#0b0b0e 62%,#3a3d45 69%,#0b0b0e 74%);box-shadow:0 0 40px rgba(255,26,10,.5);animation:hal 2.4s ease-in-out infinite}
+@keyframes hal{50%{filter:brightness(1.4);box-shadow:0 0 80px rgba(255,26,10,.75)}}
+@media (prefers-reduced-motion:reduce){#cena .olho{animation:none}}
 #cena .fala{max-width:640px;color:#fff;text-align:center;font:clamp(20px,5.5vw,30px)/1.6 var(--mono)}
 .atalhos span{flex-basis:100%;color:var(--muted);font:12px var(--mono)}
 </style>
@@ -224,7 +227,7 @@ const efeitos = {
     apagar("#02040b");
     return () => {
       apagar("rgba(2,4,11,.03)");
-      for (let passo = 0; passo < 3; passo++) {
+      for (let passo = 0; passo < 1; passo++) {
         for (const a of c) {
           for (const b of c) {
             if (a === b) continue;
@@ -237,6 +240,11 @@ const efeitos = {
         }
         for (const a of c) { a.x += a.vx; a.y += a.vy; bola(cx + a.x, cy + a.y, 5, a.tom); }
       }
+      const caos = Math.max(...c.map(a => Math.hypot(a.vx, a.vy))) > v * 1.5;
+      ctx.fillStyle = "#02040b"; ctx.fillRect(0, 0, tela.width, 62);
+      ctx.textAlign = "center"; ctx.font = "15px monospace"; ctx.fillStyle = caos ? "#ff6b6b" : "#5ef2a0";
+      ctx.fillText(caos ? "ERA CAÓTICA: desidratar a população" : "ERA ESTÁVEL: reidratar e construir", cx, 28);
+      ctx.font = "12px monospace"; ctx.fillStyle = "#93a4c7"; ctx.fillText("Trissolaris: três sóis, nenhuma órbita previsível", cx, 48);
     };
   },
   fundacao() {
@@ -251,7 +259,7 @@ const efeitos = {
     let inicio;
     return (t) => {
       inicio ??= t;
-      const ano = Math.min(1000, Math.floor((t - inicio) / 10));
+      const ano = Math.min(1000, Math.floor((t - inicio) / 16));
       const mulo = ano >= 310 && ano < 450;
       apagar("#04060f");
       const alcance = R * 2.1 * ano / 1000;
@@ -312,18 +320,13 @@ const marco = [...eventos].reverse().find(e => ano >= e[0])?.[1] || "A FUNDAÇÃ
 
 Object.assign(efeitos, {
   hailmary() {
-    const w = tela.width, h = tela.height;
-    const stars = Array.from({length: 150}, () => ({
-      x: sorte(w), y: sorte(h), r: sorte(1.4) + .25
-    }));
-    const dust = Array.from({length: 190}, () => ({
-      a: sorte(Math.PI * 2),
-      r: 18 + sorte(Math.min(w, h) * .19),
-      speed: .15 + sorte(.65),
-      size: .6 + sorte(1.8),
-      phase: sorte(Math.PI * 2)
-    }));
-
+    const w = tela.width, h = tela.height, m = Math.min(w, h);
+    const stars = Array.from({length: 150}, () => ({x: sorte(w), y: sorte(h), r: sorte(1.4) + .25}));
+    const dust = Array.from({length: 190}, () => ({a: sorte(6.28), r: 18 + sorte(m * .19), speed: .15 + sorte(.65), size: .6 + sorte(1.8), phase: sorte(6.28)}));
+    const fluxo = Array.from({length: 140}, () => ({u: sorte(1), v: .06 + sorte(.1), d: sorte(12) - 6}));
+    const falas = [["♪♫♩ ♫♪", "Amaze! Amaze! Amaze!"], ["♩♩ ♪♫♫♪", "Fist my bump."], ["♫♪♪ ♩♫", "Você é amigo, pergunta?"]];
+    const txt = (s, x, y, tam, c) => { ctx.fillStyle = c; ctx.font = tam + "px monospace"; ctx.textAlign = "center"; ctx.fillText(s, x, y); };
+    let inicio;
     function nave(x, y, s, angulo) {
       ctx.save();
       ctx.translate(x, y);
@@ -383,81 +386,65 @@ Object.assign(efeitos, {
     }
 
     return (t) => {
-      const s = t / 1000;
+      inicio ??= t; const s = (t - inicio) / 1000;
       apagar("#02040b");
-
-      for (const e of stars) {
-        bola(e.x, e.y, e.r, "#b9c9df");
+      for (const e of stars) bola(e.x, e.y, e.r, "#b9c9df");
+      if (s < 7) {
+        // ato 1: o Astrofágico come o Sol e migra até Vênus pela Linha de Petrova
+        const sx = w * .18, sy = h * .55, vx = w * .82, vy = h * .5, qx = w * .5, qy = h * .2;
+        const lum = 100 - 1.9 * Math.min(1, s / 6.5), forca = (lum - 98) / 2;
+        const glow = ctx.createRadialGradient(sx, sy, 2, sx, sy, m * .22);
+        glow.addColorStop(0, "rgba(255,236,170," + (.35 + forca * .6) + ")");
+        glow.addColorStop(.25, "rgba(255,170,60," + forca * .45 + ")");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow; ctx.fillRect(sx - m * .22, sy - m * .22, m * .44, m * .44);
+        bola(sx, sy, m * .055, "rgb(255," + (170 + forca * 70) + "," + (60 + forca * 130) + ")");
+        bola(vx, vy, m * .02, "#e8d9a8");
+        ctx.strokeStyle = "rgba(255,60,110," + (.15 + (1 - forca) * .35) + ")"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(qx, qy, vx, vy); ctx.stroke();
+        for (const p of fluxo) {
+          const u = (p.u + s * p.v) % 1, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
+          bola(a * sx + b * qx + c * vx, a * sy + b * qy + c * vy + p.d, 1.4, "#ff4f7a");
+        }
+        txt("SOL", sx, sy + m * .1, 12, "#ffd9a0"); txt("VÊNUS", vx, vy + m * .06, 12, "#e8d9a8");
+        txt("LINHA DE PETROVA • infravermelho em 25,984 μm", w / 2, h * .1, Math.min(15, w / 30), "#ff7a9a");
+        txt("luminosidade solar: " + lum.toFixed(3) + "%", w / 2, h * .1 + 26, 14, "#ffffff");
+        txt("Astrofágico: um micróbio que come estrelas", w / 2, h * .86, 13, "#93a4c7");
+        if (s > 4.6) txt("Projeto Ave Maria: destino Tau Ceti, a única estrela imune", w / 2, h * .86 + 22, 13, "#8edcff");
+        return;
       }
-
+      // ato 2: Tau Ceti, a Ave Maria e o Rocky
       const sx = w * .78, sy = h * .28;
-
-      const glow = ctx.createRadialGradient(
-        sx, sy, 3, sx, sy, Math.min(w, h) * .23
-      );
-      glow.addColorStop(0, "rgba(255,196,119,.95)");
-      glow.addColorStop(.12, "rgba(232,89,47,.72)");
-      glow.addColorStop(.45, "rgba(135,35,38,.22)");
-      glow.addColorStop(1, "rgba(20,10,20,0)");
-
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(sx, sy, Math.min(w, h) * .23, 0, Math.PI * 2);
-      ctx.fill();
-
-      const estrela = ctx.createRadialGradient(sx, sy, 1, sx, sy, 29);
-      estrela.addColorStop(0, "#fff1c2");
-      estrela.addColorStop(.4, "#ffb05a");
-      estrela.addColorStop(1, "#a92e27");
-
-      ctx.fillStyle = estrela;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 18, 0, Math.PI * 2);
-      ctx.fill();
-
+      const glow = ctx.createRadialGradient(sx, sy, 3, sx, sy, m * .23);
+      glow.addColorStop(0, "rgba(255,214,150,.95)"); glow.addColorStop(.12, "rgba(240,140,60,.6)"); glow.addColorStop(1, "rgba(20,10,20,0)");
+      ctx.fillStyle = glow; ctx.fillRect(sx - m * .23, sy - m * .23, m * .46, m * .46);
+      bola(sx, sy, 18, "#ffd79a");
       for (const p of dust) {
-        const a = p.a + s * p.speed;
-        const x = sx + Math.cos(a) * p.r;
-        const y = sy + Math.sin(a) * p.r * .62;
-        const brilho = .55 + .45 * Math.sin(s * 3 + p.phase);
-
-        bola(x, y, p.size * brilho,
-          brilho > .72 ? "#ffbd72" : "#d84b3d");
+        const a = p.a + s * p.speed, br = .55 + .45 * Math.sin(s * 3 + p.phase);
+        bola(sx + Math.cos(a) * p.r, sy + Math.sin(a) * p.r * .62, p.size * br, br > .72 ? "#ffbd72" : "#d84b3d");
       }
-
-      const progresso = (s * .055) % 1;
-      const nx = w * (.12 + progresso * .56);
-      const ny = h * (.58 + Math.sin(s * .7) * .025);
-
-      nave(nx, ny,
-        Math.max(.65, Math.min(1, Math.min(w, h) / 520)), -.08);
-
-      rocky(w * .79, h * .72,
-        Math.max(.65, Math.min(1.05, Math.min(w, h) / 500)), s);
+      txt("TAU CETI", sx, sy - m * .07, 12, "#ffd79a");
+      nave(w * (.12 + ((s - 7) * .045) % .56), h * (.58 + Math.sin(s * .7) * .025), Math.max(.65, Math.min(1, m / 520)), -.08);
+      const rx = w * .76, ry = h * .74;
+      rocky(rx, ry, Math.max(.65, Math.min(1.05, m / 500)), s);
+      const f = falas[Math.floor((s - 7) / 2.7) % falas.length];
+      txt(f[0], rx, ry - m * .13, 20, "#ffd166");
+      txt("Rocky: " + f[1], w / 2, h * .93, Math.min(17, w / 24), "#ffffff");
     };
-  }, 
+  },
   interestelar() {
-    const w = tela.width, h = tela.height;
-    const cx = w * .5, cy = h * .49;
-    const escala = Math.min(w, h);
-    const raio = escala * .115;
-    const rx = raio * 3.15;
-    const ry = raio * .73;
-
-    const estrelas = Array.from({length: 190}, () => ({
-      x: sorte(w), y: sorte(h),
-      r: .25 + sorte(1.25),
-      fase: sorte(6.28)
-    }));
-
+    const w = tela.width, h = tela.height, cx = w * .5, cy = h * .5;
+    const escala = Math.min(w, h), raio = escala * .115, rx = raio * 3.15, ry = raio * .73;
+    const estrelas = Array.from({length: 190}, () => ({x: sorte(w), y: sorte(h), r: .25 + sorte(1.25), fase: sorte(6.28)}));
+    const rastro = [], fonte = cor("--mono"), T = 5;
     function faixaDisco(inicio, fim, largura, alpha, deslocamento) {
       ctx.save();
       ctx.translate(cx, cy + deslocamento);
       ctx.rotate(-.12);
 
       const grad = ctx.createLinearGradient(-rx, 0, rx, 0);
-      grad.addColorStop(0, "rgba(104,36,18," + alpha + ")");
-      grad.addColorStop(.22, "rgba(255,126,47," + alpha + ")");
+      grad.addColorStop(0, "rgba(255,226,170," + alpha + ")");
+      grad.addColorStop(.22, "rgba(255,200,120," + alpha + ")");
       grad.addColorStop(.48, "rgba(255,235,183," + alpha + ")");
       grad.addColorStop(.68, "rgba(255,151,65," + alpha + ")");
       grad.addColorStop(1, "rgba(104,36,18," + alpha + ")");
@@ -473,16 +460,11 @@ Object.assign(efeitos, {
       ctx.restore();
     }
 
-    return (t) => {
-      const s = t / 1000;
-      apagar("#010208");
-
+    function gargantua(s) {
       for (const e of estrelas) {
         const brilho = .55 + .45 * Math.sin(s * .8 + e.fase);
-        bola(e.x, e.y, e.r * brilho,
-          "rgba(205,220,255," + (.35 + brilho * .6) + ")");
+        bola(e.x, e.y, e.r * brilho, "rgba(205,220,255," + (.35 + brilho * .6) + ")");
       }
-
       // Halo gravitacional
       const halo = ctx.createRadialGradient(
         cx, cy, raio * .65, cx, cy, raio * 4.2
@@ -535,45 +517,87 @@ Object.assign(efeitos, {
       // Parte frontal do disco
       faixaDisco(0, Math.PI, raio * .22, .92, 0);
       faixaDisco(0, Math.PI, raio * .065, 1, -raio * .018);
-    };
-  }, 
-  
-  recursao() {
-    const w = tela.width, h = tela.height;
-    const cx = w / 2, cy = h / 2;
-
-    return (t) => {
-      const s = t / 1000;
-      apagar("rgba(3,5,15,.22)");
-
-      for (let i = 0; i < 9; i++) {
-        const r = 20 + i * Math.min(w, h) * .045;
-        ctx.beginPath();
-        ctx.ellipse(
-          cx, cy,
-          r * (1 + Math.sin(s + i * .5) * .08),
-          r * .48,
-          s * .15 + i * .12,
-          0, Math.PI * 2
-        );
-        ctx.strokeStyle = i % 2 ? "#6fd3ff" : "#c18aff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+    }
+    // a Endurance: anel de 12 módulos girando para gerar gravidade
+    function endurance(x, y, k, giro) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(-.12);
+      ctx.strokeStyle = "#aeb6c2"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 16, 5, 0, 0, 6.29); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = giro + i * .5236;
+        ctx.fillStyle = Math.sin(a) > 0 ? "#f4f6f9" : "#6f7986";
+        ctx.fillRect(Math.cos(a) * 16 - 2.6, Math.sin(a) * 5 - 2, 5.2, 4);
       }
-
-      bola(cx, cy, 8, "#fff");
-
-      ctx.textAlign = "center";
-      ctx.font = "bold 22px monospace";
-      ctx.fillStyle = "#c18aff";
-      ctx.fillText("RECURSÃO", cx, h * .14);
-      ctx.font = "15px monospace";
-      ctx.fillStyle = "#fff";
-      ctx.fillText("A MEMÓRIA NÃO É UMA LINHA DO TEMPO", cx, h * .14 + 28);
-      ctx.fillStyle = "#6fd3ff";
-      ctx.fillText("HELENA SMITH • BARRY SUTTON", cx, h * .86);
-      ctx.fillStyle = "#c18aff";
-      ctx.fillText("TUDO ACONTECEU. TUDO ACONTECERÁ.", cx, h * .86 + 25);
+      bola(0, 0, 2.6, "#ffffff"); ctx.restore();
+    }
+    const janela = (s, a, b) => Math.max(0, Math.min(1, (s - a) / .4, (b - s) / .3));
+    const fala = (s, y, tam, c, alfa) => { ctx.globalAlpha = alfa; ctx.fillStyle = c; ctx.font = tam + "px " + fonte; ctx.textAlign = "center"; ctx.fillText(s, w / 2, y); ctx.globalAlpha = 1; };
+    let inicio;
+    return (t) => {
+      inicio ??= t; const s = (t - inicio) / 1000;
+      apagar("#000");
+      if (s < T) {
+        const tam = Math.min(30, w / 15);
+        fala("— Não é possível.", h * .45, tam, "#9aa3b2", janela(s, .5, T - .1));
+        fala("— Não. É necessário.", h * .45 + tam * 1.9, tam, "#ffffff", janela(s, 2.2, T - .1));
+        fala("COOPER, NA ACOPLAGEM COM A ENDURANCE", h * .45 + tam * 4, 11, "#5d6675", janela(s, 3.2, T - .1));
+        return;
+      }
+      const d = s - T, zoom = 1 + .45 * Math.exp(-d * .55), tremor = d < .6 ? (.6 - d) * 10 : 0;
+      ctx.save();
+      ctx.translate(cx + sorte(tremor) - tremor / 2, cy + sorte(tremor) - tremor / 2);
+      ctx.scale(zoom, zoom); ctx.translate(-cx, -cy);
+      const a = d * .85, atras = Math.sin(a) < 0;
+      const ex = cx + Math.cos(a) * rx * 1.18, ey = cy + Math.sin(a) * ry * 1.9 - raio * .1;
+      const k = (1.1 + .45 * Math.sin(a)) * escala / 420;
+      rastro.push([ex, ey]); if (rastro.length > 50) rastro.shift();
+      const nave = () => {
+        rastro.forEach(([x, y], i) => bola(x, y, 1.1, "rgba(150,200,255," + i / 120 + ")"));
+        endurance(ex, ey, k, d * 1.6);
+      };
+      if (atras) nave();
+      gargantua(s);
+      if (!atras) nave();
+      ctx.restore();
+      if (d > 2 && d % 2.4 < .07) apagar("rgba(255,255,255,.22)");
+      if (d < .12) apagar("rgba(255,255,255," + (1 - d / .12) + ")");
+      const barra = h * .12 * Math.min(1, d / .5);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, barra); ctx.fillRect(0, h - barra, w, barra);
+      const dias = d * 61320 / 86400;
+      fala("GARGANTUA • 100 milhões de massas solares", barra * .6, Math.min(13, w / 34), "#c9b08a", Math.min(1, d));
+      fala("planeta de Miller: 1 h = 7 anos na Terra", h - barra * .62, Math.min(13, w / 34), "#9aa3b2", Math.min(1, d));
+      fala("Terra: +" + Math.floor(dias) + " dias e " + Math.floor(dias % 1 * 24) + " h", h - barra * .62 + 18, Math.min(13, w / 34), "#ffffff", Math.min(1, d));
+    };
+  },
+  recursao() {
+    const w = tela.width, h = tela.height, L = w * .1, R = w * .9, y = h * .56, mortos = [];
+    const txt = (s, x, yy, tam, c) => { ctx.fillStyle = c; ctx.font = tam + "px monospace"; ctx.textAlign = "center"; ctx.fillText(s, x, yy); };
+    let inicio, ciclo = 0, ini = L, pos = L;
+    return (t) => {
+      inicio ??= t; const s = (t - inicio) / 1000, k = Math.floor(s / 3), f = (s % 3) / 3;
+      // ao morrer, Barry volta para uma memória anterior; a linha antiga vira memória morta
+      if (k > ciclo) { ciclo = k; mortos.push([ini, pos]); ini = L + (pos - L) * sorte(.6); }
+      pos = ini + (R - ini) * Math.min(1, f * 1.2) * .85;
+      apagar("#05040d");
+      mortos.slice(-8).forEach(([a, b], i, v) => {
+        const yy = y - (v.length - i) * 14;
+        ctx.setLineDash([4, 6]); risco(a, yy, b, yy, "rgba(150,150,165,.45)", 2); ctx.setLineDash([]);
+        bola(b, yy, 3, "#6b6b78");
+      });
+      risco(L, y, R, y, "rgba(111,211,255,.15)", 1);
+      risco(ini, y, pos, y, "#6fd3ff", 3);
+      bola(ini, y, 5, "#c18aff"); bola(pos, y, 6 + Math.sin(s * 8) * 1.5, "#ffffff");
+      txt("◆ memória ancorada", Math.max(80, Math.min(w - 80, ini)), y + 28, 12, "#c18aff");
+      txt("RECURSÃO", w / 2, h * .13, 22, "#c18aff");
+      txt("linha do tempo #" + (ciclo + 1), w / 2, h * .13 + 28, 15, "#ffffff");
+      txt("casos de Síndrome da Falsa Memória: " + (ciclo * 37 + Math.floor(f * 30)), w / 2, h * .13 + 52, Math.min(13, w / 30), "#93a4c7");
+      txt("f(t) = f(t − Δ) + memórias mortas", w / 2, h * .85, 14, "#6fd3ff");
+      txt("cadeira de memória • Helena Smith • Barry Sutton", w / 2, h * .85 + 22, Math.min(12, w / 34), "#93a4c7");
+      if (f > .82) {
+        for (let i = 0; i < 7; i++) { const yy = sorte(h), a = 6 + sorte(14); ctx.drawImage(tela, 0, yy, w, a, sorte(40) - 20, yy, w, a); }
+        apagar("rgba(255,40,80," + (f - .82) * 1.4 + ")");
+        txt("↺ voltando para a memória ancorada", w / 2, y - 140, 16, "#ffffff");
+      }
     };
   }
 });
@@ -587,7 +611,8 @@ const cenas = {
   hal() {
     cena.className = "preta";
     const p = document.createElement("p"), frase = "I'm sorry, Dave. I'm afraid I can't do that.";
-    p.className = "fala"; p.setAttribute("aria-label", frase); cena.append(p);
+    p.className = "fala"; p.setAttribute("aria-label", frase);
+    const olho = document.createElement("div"); olho.className = "olho"; cena.append(olho, p);
     let i = 0;
     digitando = setInterval(() => { p.textContent = frase.slice(0, ++i); if (i >= frase.length) clearInterval(digitando); }, 90);
   }
@@ -608,13 +633,13 @@ function mostrar(nome, segundos) {
 const ovos = {
   "matrix": ["matrix", 8],
   "star wars": ["starwars", 12],
-  "tres corpos": ["corpos", 10],
-  "fundacao": ["fundacao", 13],
-  "hal": ["hal", 8],
+  "tres corpos": ["corpos", 16],
+  "fundacao": ["fundacao", 18],
+  "hal": ["hal", 9],
   "42": ["mochileiro", 10], 
-  "devoradores": ["hailmary", 12],
-  "interestelar": ["interestelar", 12],
-  "recursao": ["recursao", 12]
+  "devoradores": ["hailmary", 16],
+  "interestelar": ["interestelar", 17],
+  "recursao": ["recursao", 15]
 };
 const apelidos = {"forca": "star wars", "anakin": "star wars", "3 corpos": "tres corpos", "3corpos": "tres corpos", "o problema dos tres corpos": "tres corpos", "foundation": "fundacao", "2001": "hal", "toalha": "42", "mochileiro": "42", "hail mary": "devoradores",
 "project hail mary": "devoradores",
