@@ -109,7 +109,6 @@ section.destaque{border-color:var(--green);box-shadow:0 0 24px var(--green)}
 .avatar{transition:box-shadow .12s,border-color .12s}
 html.m-contato{--bg:#02040d;--green:#bfe0ff;--cyan:#8ab4ff;--pink:#e9d6ff}
 html.m-contato .avatar.pulsa{box-shadow:0 0 60px 16px rgba(191,224,255,.95);border-color:#fff}
-html.m-replicante{--bg:#07060c;--green:#ff6a3d;--cyan:#38d9c4;--pink:#ff3d7f}
 h1,.prompt{transition:text-shadow .6s}
 header.foco h1,header.foco .prompt{text-shadow:0 0 18px var(--green)}
 html.m-floresta{--bg:#000;--text:#8fa396;--muted:#4a5a50;--line:#16211b;--green:#7fb394;--cyan:#4a7185;--pink:#4a7185}
@@ -120,12 +119,9 @@ html.m-floresta .avatar{display:none}
 .transmitir:hover,.transmitir:focus-visible{box-shadow:0 0 32px rgba(255,107,107,.7);outline:0}
 html.m-materia{--bg:#0b0618;--green:#c18aff;--cyan:#6fd3ff;--pink:#ff8ad8}
 html.m-materia h1{text-shadow:3px 0 rgba(255,138,216,.7),-3px 0 rgba(111,211,255,.7)}
-html.m-marte{--bg:#1a0a05;--card:rgba(40,16,8,.9);--text:#ffe1cc;--muted:#d98a5f;--line:#5a2a18;--green:#ff8a4d;--cyan:#ffc27a;--pink:#ff5a36}
 html.m-multivac{--bg:#04040a;--green:#d9e2ff;--cyan:#8a9bd6;--pink:#a98aff}
 @media (prefers-reduced-motion:no-preference){
-@keyframes vk{50%{box-shadow:0 0 40px rgba(255,61,61,.85);border-color:#ff3d3d}}
 @keyframes dupla{50%{text-shadow:-4px 0 rgba(255,138,216,.7),4px 0 rgba(111,211,255,.7)}}
-html.m-replicante .avatar{animation:vk 2.2s ease-in-out infinite}
 html.m-materia h1{animation:dupla .9s ease-in-out infinite}
 }
 </style>
@@ -139,7 +135,7 @@ html.m-materia h1{animation:dupla .9s ease-in-out infinite}
 <header>
   <img class="avatar" src="foto.jpg" width="140" height="140" alt="Guilherme Motta Soares">
   <h1>Guilherme Motta Soares</h1>
-  <p class="prompt">&gt; estudante de Ciência da Computação</p>
+  <p class="prompt">&gt; Estudante de Ciência da Computação</p>
   <nav aria-label="Meus links">
     <a href="https://www.linkedin.com/in/guilherme-motta-soares-452bbb376/" rel="me">in/ LinkedIn</a>
     <a href="https://github.com/gmottagit" rel="me">&lt;/&gt; GitHub</a>
@@ -186,8 +182,8 @@ html.m-materia h1{animation:dupla .9s ease-in-out infinite}
     <div class="atalhos"><span>ficção</span><button type="button" data-cmd="matrix">Matrix</button><button type="button" data-cmd="star wars">Star Wars</button><button type="button" data-cmd="tres corpos">Três Corpos</button><button type="button" data-cmd="fundacao">Fundação</button><button type="button" data-cmd="hal">2001</button><button type="button" data-cmd="42">Mochileiro</button><button type="button" data-cmd="devoradores">Devoradores de Estrelas</button>
 <button type="button" data-cmd="interestelar">Interestelar</button>
 <button type="button" data-cmd="recursao">Recursão</button></div>
-    <div class="atalhos"><span>muda a página</span><button type="button" data-cmd="floresta sombria">Floresta Sombria</button><button type="button" data-cmd="materia escura">Matéria Escura</button><button type="button" data-cmd="perdido em marte">Perdido em Marte</button><button type="button" data-cmd="ultima pergunta">Última Pergunta</button><button type="button" data-cmd="contato">Contato</button><button type="button" data-cmd="replicante">Replicante</button></div>
-    <div class="atalhos"><span>tema</span><button type="button" data-cmd="tema verde">verde</button><button type="button" data-cmd="tema azul">azul</button><button type="button" data-cmd="tema roxo">roxo</button><button type="button" data-cmd="tema ambar">ambar</button><button type="button" data-cmd="tema claro">claro</button></div>
+    <div class="atalhos"><span>muda a página</span><button type="button" data-cmd="floresta sombria">Floresta Sombria</button><button type="button" data-cmd="materia escura">Matéria Escura</button><button type="button" data-cmd="ultima pergunta">Última Pergunta</button><button type="button" data-cmd="contato">Contato</button></div>
+    <div class="atalhos"><span>tema</span><button type="button" data-cmd="tema verde">verde</button><button type="button" data-cmd="tema azul">azul</button><button type="button" data-cmd="tema roxo">roxo</button><button type="button" data-cmd="tema ambar">âmbar</button><button type="button" data-cmd="tema claro">claro</button></div>
     <div class="atalhos"><span>ir para</span><button type="button" data-cmd="sobre">sobre</button><button type="button" data-cmd="experiencia">experiência</button><button type="button" data-cmd="habilidades">habilidades</button><button type="button" data-cmd="formacao">formação</button></div>
     <div class="atalhos"><span>sistema</span><button type="button" data-cmd="ajuda">ajuda</button><button type="button" data-cmd="parar">parar efeito</button><button type="button" data-cmd="limpar">limpar</button><button type="button" data-cmd="reset">reset</button></div>
     <form id="term"><label for="cmd">$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Comando do terminal"></form>
@@ -293,7 +289,7 @@ const efeitos = {
       bola(cx, cy, 5, ano < 300 ? "#ffffff" : "#555b70"); texto("TRANTOR", cx, cy - 12, 13, "#cfd8ff");
       bola(tx, ty, 6, "#ffc14d"); texto("TERMINUS", Math.min(w - 40, Math.max(40, tx)), ty - 14, 13, "#ffc14d");
       texto("PLANO SELDON", cx, h * .09, 22, "#ffc14d");
-      texto("ano " + ano + " E.F.", cx, h * .09 + 28, 16, "#ffffff");
+      texto("Ano " + ano + " E.F.", cx, h * .09 + 28, 16, "#ffffff");
       const eventos = [
   [50, "1ª CRISE SELDON: Anacreon"],
   [80, "WIENIS: tentativa de tomar Terminus"],
@@ -310,33 +306,28 @@ const efeitos = {
 const marco = [...eventos].reverse().find(e => ano >= e[0])?.[1] || "A FUNDAÇÃO FOI ESTABELECIDA";
       texto(marco, cx, h * .09 + 56, 15, mulo ? "#c99bff" : "#ffffff");
       const larg = Math.min(w - 48, 520), x0 = cx - larg / 2;
-      texto("sem o Plano: 30.000 anos de barbárie", cx, h * .82, 13, "#ff8a8a");
+      texto("Sem o Plano: 30.000 anos de barbárie", cx, h * .82, 13, "#ff8a8a");
       ctx.fillStyle = "#ff5c5c"; ctx.fillRect(x0, h * .82 + 8, larg, 6);
-      texto("com o Plano: 1.000 anos", cx, h * .82 + 38, 13, "#ffc14d");
+      texto("Com o Plano: 1.000 anos", cx, h * .82 + 38, 13, "#ffc14d");
       ctx.fillStyle = "#ffc14d"; ctx.fillRect(x0, h * .82 + 46, larg / 30 * ano / 1000, 6);
     };
   },
   mochileiro() {
     const w = tela.width, h = tela.height;
-    let inicio;
-    const texto = (s, y, tam, c) => { ctx.fillStyle = c; ctx.font = "bold " + tam + "px monospace"; ctx.textAlign = "center"; ctx.fillText(s, w / 2, y); };
-    return (t) => {
-      inicio ??= t;
-      const s = (t - inicio) / 1000;
+    const frase = "A resposta para a Vida, o Universo e Tudo Mais =\u00a042";
+    const tam = Math.min(34, w / 14);
+    ctx.font = "bold " + tam + "px monospace";
+    const linhas = [];
+    let linha = "";
+    for (const palavra of frase.split(" ")) {
+      const teste = linha ? linha + " " + palavra : palavra;
+      if (linha && ctx.measureText(teste).width > w * .86) { linhas.push(linha); linha = palavra; } else linha = teste;
+    }
+    linhas.push(linha);
+    return () => {
       apagar("#030713");
-      ctx.font = "56px serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff";
-      ctx.fillText("🐋", w * .18 + Math.sin(s * 2) * 12, -60 + s * h / 7);
-      ctx.font = "34px serif"; ctx.fillText("🌷", w * .84, -220 + s * h / 6);
-      if (s < 4.5) {
-        const anos = Math.floor(7500000 * Math.min(1, s / 4.3));
-        texto("Pensamento Profundo", h * .42, 20, "#6fd3ff");
-        texto(anos.toLocaleString("pt-BR") + " anos", h * .42 + 40, 26, "#ffffff");
-        ctx.strokeStyle = "#6fd3ff"; ctx.strokeRect(w / 2 - 130, h * .42 + 62, 260, 12);
-        ctx.fillStyle = "#6fd3ff"; ctx.fillRect(w / 2 - 130, h * .42 + 62, 260 * anos / 7500000, 12);
-      } else {
-        texto("42", h * .5, Math.min(220, w * .5), "#5ef2a0");
-        texto("NÃO ENTRE EM PÂNICO", h * .5 + 70, Math.min(34, w / 13), "#ffd166");
-      }
+      ctx.font = "bold " + tam + "px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#5ef2a0";
+      linhas.forEach((l, i) => ctx.fillText(l, w / 2, h / 2 + (i - (linhas.length - 1) / 2) * tam * 1.5));
     };
   }
 };
@@ -354,7 +345,7 @@ Object.assign(efeitos, {
     const fluxo = Array.from({length: 130}, () => ({u: sorte(1), v: .06 + sorte(.1), d: sorte(12) - 6}));
     const txt = (s, x, y, tam, c) => { ctx.fillStyle = c; ctx.font = tam + "px monospace"; ctx.textAlign = "center"; ctx.fillText(s, x, y); };
     const num = (n, c) => n.toLocaleString("pt-BR", {minimumFractionDigits: c, maximumFractionDigits: c});
-    const marcos = [[0, "Astrofágico drenando o Sol pela Linha de Petrova"], [9, "ano 9 • −1% de luminosidade (livro)"], [20, "ano 20 • −5%: era glacial imediata (livro)"], [30, "ano 30 • fim do prazo (filme: −10 a −15 °C)"]];
+    const marcos = [[0, "Astrofágico drenando o Sol pela Linha de Petrova"], [9, "Ano 9 • −1% de luminosidade (livro)"], [20, "Ano 20 • −5%: era glacial imediata (livro)"], [30, "Ano 30 • fim do prazo (filme: −10 a −15 °C)"]];
     let inicio;
     return (t) => {
       inicio ??= t; const s = (t - inicio) / 1000;
@@ -378,8 +369,8 @@ Object.assign(efeitos, {
       bola(ex, ey, er, "#2f7fd6"); bola(ex, ey, er, "rgba(235,248,255," + frio * .92 + ")"); txt("TERRA", ex, ey + er + 16, 12, "#cfe6ff");
       apagar("rgba(170,210,255," + frio * .14 + ")");
       txt("ANO " + num(ano, 1), w / 2, h * .08, Math.min(30, w / 11), "#ffffff");
-      txt("luminosidade solar: " + num(100 - d, 2) + "%", w / 2, h * .08 + 28, Math.min(15, w / 26), "#ffd9a0");
-      txt("temperatura da Terra: −" + num(12.5 * frio, 1) + " °C", w / 2, h * .08 + 50, Math.min(15, w / 26), "#8edcff");
+      txt("Luminosidade solar: " + num(100 - d, 2) + "%", w / 2, h * .08 + 28, Math.min(15, w / 26), "#ffd9a0");
+      txt("Temperatura da Terra: −" + num(12.5 * frio, 1) + " °C", w / 2, h * .08 + 50, Math.min(15, w / 26), "#8edcff");
       txt([...marcos].reverse().find(e => ano >= e[0] - .01)[1], w / 2, h * .08 + 76, Math.min(13, w / 30), "#ff7a9a");
       const larg = Math.min(w - 48, 520), x0 = (w - larg) / 2, yb = h * .86;
       ctx.fillStyle = "#233152"; ctx.fillRect(x0, yb, larg, 6); ctx.fillStyle = "#8edcff"; ctx.fillRect(x0, yb, larg * ano / 30, 6);
@@ -520,7 +511,7 @@ Object.assign(efeitos, {
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, barra); ctx.fillRect(0, h - barra, w, barra);
       const dias = d * 61320 / 86400;
       fala("GARGANTUA • 100 milhões de massas solares", barra * .6, Math.min(13, w / 34), "#c9b08a", Math.min(1, d));
-      fala("planeta de Miller: 1 h = 7 anos na Terra", h - barra * .62, Math.min(13, w / 34), "#9aa3b2", Math.min(1, d));
+      fala("Planeta de Miller: 1 h = 7 anos na Terra", h - barra * .62, Math.min(13, w / 34), "#9aa3b2", Math.min(1, d));
       fala("Terra: +" + Math.floor(dias) + " dias e " + Math.floor(dias % 1 * 24) + " h", h - barra * .62 + 18, Math.min(13, w / 34), "#ffffff", Math.min(1, d));
     };
   },
@@ -542,16 +533,16 @@ Object.assign(efeitos, {
       risco(L, y, R, y, "rgba(111,211,255,.15)", 1);
       risco(ini, y, pos, y, "#6fd3ff", 3);
       bola(ini, y, 5, "#c18aff"); bola(pos, y, 6 + Math.sin(s * 8) * 1.5, "#ffffff");
-      txt("◆ memória ancorada", Math.max(80, Math.min(w - 80, ini)), y + 28, 12, "#c18aff");
+      txt("◆ Memória ancorada", Math.max(80, Math.min(w - 80, ini)), y + 28, 12, "#c18aff");
       txt("RECURSÃO", w / 2, h * .13, 22, "#c18aff");
-      txt("linha do tempo #" + (ciclo + 1), w / 2, h * .13 + 28, 15, "#ffffff");
-      txt("casos de Síndrome da Falsa Memória: " + (ciclo * 37 + Math.floor(f * 30)), w / 2, h * .13 + 52, Math.min(13, w / 30), "#93a4c7");
+      txt("Linha do tempo #" + (ciclo + 1), w / 2, h * .13 + 28, 15, "#ffffff");
+      txt("Casos de Síndrome da Falsa Memória: " + (ciclo * 37 + Math.floor(f * 30)), w / 2, h * .13 + 52, Math.min(13, w / 30), "#93a4c7");
       txt("f(t) = f(t − Δ) + memórias mortas", w / 2, h * .85, 14, "#6fd3ff");
-      txt("cadeira de memória • Helena Smith • Barry Sutton", w / 2, h * .85 + 22, Math.min(12, w / 34), "#93a4c7");
+      txt("Cadeira de memória • Helena Smith • Barry Sutton", w / 2, h * .85 + 22, Math.min(12, w / 34), "#93a4c7");
       if (f > .82) {
         for (let i = 0; i < 7; i++) { const yy = sorte(h), a = 6 + sorte(14); ctx.drawImage(tela, 0, yy, w, a, sorte(40) - 20, yy, w, a); }
         apagar("rgba(255,40,80," + (f - .82) * 1.4 + ")");
-        txt("↺ voltando para a memória ancorada", w / 2, y - 140, 16, "#ffffff");
+        txt("↺ Voltando para a memória ancorada", w / 2, y - 140, 16, "#ffffff");
       }
     };
   }
@@ -610,8 +601,8 @@ function digitar(el, texto, ms, depois) {
 }
 const modos = {
   floresta() {
-    document.title = "[ silêncio ] | G. Motta Soares"; h1.textContent = "[ SILÊNCIO ]"; luz = .4; if (parado) ceu();
-    digitar(pr, "> a galáxia é uma floresta escura. não transmita", 40);
+    document.title = "[ Silêncio ] | G. Motta Soares"; h1.textContent = "[ SILÊNCIO ]"; luz = .4; if (parado) ceu();
+    digitar(pr, "> A galáxia é uma floresta escura. Não transmita", 40);
     const cv = document.createElement("canvas"), bt = document.createElement("button"), c = cv.getContext("2d");
     cv.className = "alvo"; cv.setAttribute("aria-hidden", "true"); cv.width = innerWidth; cv.height = innerHeight;
     bt.type = "button"; bt.className = "transmitir"; bt.textContent = "TRANSMITIR";
@@ -623,7 +614,7 @@ const modos = {
     });
     const pedacos = Array.from({length: 90}, () => ({a: sorte(6.2832), v: r * (.4 + sorte(1.6)), z: 1.5 + sorte(3.5), c: ["#2f7fd6", "#3f9a5a", "#ffb04d", "#ffffff"][Math.floor(sorte(4))]}));
     const ponto = (x, y, z, cor) => { c.fillStyle = cor; c.beginPath(); c.arc(x, y, z, 0, 7); c.fill(); };
-    const FIM = "> a floresta escura respondeu. silêncio de novo";
+    const FIM = "> A floresta escura respondeu. Silêncio de novo";
     let disparo = null, qa = 0;
     const desenhar = (t) => {
       if (disparo === -1) disparo = t;
@@ -655,52 +646,35 @@ const modos = {
     bt.addEventListener("click", () => {
       if (disparo !== null) return;
       timers.forEach(clearTimeout); timers = []; bt.remove();
-      h1.textContent = "SINAL ENVIADO"; pr.textContent = "> posição revelada. mísseis detectados";
+      h1.textContent = "SINAL ENVIADO"; pr.textContent = "> Posição revelada. Mísseis detectados";
       if (parado) { c.clearRect(0, 0, W, H); h1.textContent = "TERRA DESTRUÍDA"; pr.textContent = FIM; disparo = 0; em(4500, restaurar); return; }
       disparo = -1;
       em(3900, () => { h1.textContent = "TERRA DESTRUÍDA"; pr.textContent = FIM; });
       em(8800, restaurar);
     });
-    em(14000, () => { bt.remove(); digitar(pr, "> ninguém ouviu você. o silêncio funcionou", 40); em(4500, restaurar); });
+    em(14000, () => { bt.remove(); digitar(pr, "> Ninguém ouviu você. O silêncio funcionou", 40); em(4500, restaurar); });
   },
   materia() {
     document.title = "Superposição | G. Motta Soares";
-    const mundos = ["> você é feliz com a vida que tem?", "> universo 2: campeão do HackHUPE 2026 (aqui, finalista)", "> universo 3: o código rodou de primeira", "> universo 4: o NASA Space Apps virou missão de verdade", "> universo 5: git push --force direto na main"];
+    const mundos = ["> Você é feliz com a vida que tem?", "> Universo 2: campeão do HackHUPE 2026 (aqui, finalista)", "> Universo 3: o código rodou de primeira", "> Universo 4: o NASA Space Apps virou missão de verdade", "> Universo 5: git push --force direto na main"];
     mundos.forEach((m, i) => em(i * 2500, () => { h1.textContent = base.h1 + " #" + (1 + Math.floor(sorte(9000))); digitar(pr, m, 25); }));
-    em(mundos.length * 2500, () => { h1.textContent = base.h1; digitar(pr, "> observado: colapso nesta linha do tempo", 30); em(3000, restaurar); });
-  },
-  marte() {
-    document.title = "Hab | G. Motta Soares"; digitar(pr, "> um problema de cada vez. depois, o próximo", 40);
-    // o livro começa no sol 6 e termina no sol 549, com o resgate
-    for (let i = 0; i <= 90; i++) em(i * 110, () => { h1.textContent = "LOG DO SOL " + (6 + Math.round(543 * i / 90)); });
-    em(90 * 110 + 600, () => { digitar(pr, "> sol 549: interceptado pela Hermes. a Terra espera", 35); em(4000, restaurar); });
+    em(mundos.length * 2500, () => { h1.textContent = base.h1; digitar(pr, "> Observado: colapso nesta linha do tempo", 30); em(3000, restaurar); });
   },
   multivac() {
-    // A Última Pergunta (Asimov): a entropia, as estrelas se apagando, e a resposta final
-    document.title = "MULTIVAC | G. Motta Soares"; h1.textContent = "MULTIVAC";
-    const fade = (a, b, ms) => { const n = ms / 50; for (let i = 1; i <= n; i++) em(i * 50, () => { luz = a + (b - a) * i / n; if (parado) ceu(); }); };
-    digitar(pr, "> a entropia pode ser revertida?", 45);
-    em(3200, () => { digitar(pr, "> DADOS INSUFICIENTES PARA UMA RESPOSTA SIGNIFICATIVA", 30); fade(1, .6, 3500); });
-    em(8000, () => { digitar(pr, "> 10 mil anos depois. mesma pergunta. mesma resposta", 30); fade(.6, .3, 3500); });
-    em(12500, () => { digitar(pr, "> 10 trilhões de anos depois. as últimas estrelas se apagam", 30); fade(.3, 0, 3500); });
-    em(17000, () => { h1.textContent = "AC"; pr.textContent = "> ..."; });
-    em(19500, () => { luz = 1; if (parado) ceu(); digitar(pr, "> HAJA LUZ", 120); });
-    em(24000, restaurar);
+    digitar(pr, "> A entropia pode ser revertida?", 45);
+    em(3200, () => digitar(pr, "> DADOS INSUFICIENTES PARA UMA RESPOSTA SIGNIFICATIVA.", 30));
+    em(9500, restaurar);
   },
   contato() {
     document.title = "Sinal de Vega | G. Motta Soares"; h1.textContent = "SINAL 1420 MHz • VEGA";
     const primos = [2, 3, 5, 7, 11, 13], lista = [];
     const vez = (i) => {
-      if (i === primos.length) { digitar(pr, "> primos não ocorrem por acaso: há alguém aí", 40); return; }
+      if (i === primos.length) { digitar(pr, "> Primos não ocorrem por acaso: há alguém aí", 40); return; }
       const n = primos[i];
       if (!parado) for (let j = 0; j < n; j++) { em(j * 260, () => avatar.classList.add("pulsa")); em(j * 260 + 130, () => avatar.classList.remove("pulsa")); }
-      em(n * 260, () => { lista.push(n); pr.textContent = "> pulsos de Vega: " + lista.join(" "); vez(i + 1); });
+      em(n * 260, () => { lista.push(n); pr.textContent = "> Pulsos de Vega: " + lista.join(" "); vez(i + 1); });
     };
-    pr.textContent = "> escutando 1420 MHz"; em(1200, () => vez(0));
-  },
-  replicante() {
-    document.title = "Nexus-6 | G. Motta Soares"; h1.textContent = "G. Motta Soares • Nexus-6";
-    digitar(pr, "> vida útil programada até jan/2030 (previsão)", 40, () => em(2500, () => digitar(pr, "> teste Voight-Kampff: pupila ok. humano (provável)", 40)));
+    pr.textContent = "> Escutando 1420 MHz"; em(1200, () => vez(0));
   }
 };
 function mostrar(nome, segundos) {
@@ -731,21 +705,21 @@ const apelidos = {"forca": "star wars", "anakin": "star wars", "3 corpos": "tres
 "project hail mary": "devoradores",
 "recursão": "recursao",
 "recursion": "recursao"};
-Object.assign(apelidos, {"floresta sombria": "floresta", "a floresta sombria": "floresta", "dark forest": "floresta", "materia escura": "materia", "dark matter": "materia", "perdido em marte": "marte", "the martian": "marte", "marciano": "marte", "watney": "marte", "asimov": "multivac", "ultima pergunta": "multivac", "a ultima pergunta": "multivac", "last question": "multivac", seti: "contato", contact: "contato", vega: "contato", "blade runner": "replicante", nexus: "replicante"});
+Object.assign(apelidos, {"floresta sombria": "floresta", "a floresta sombria": "floresta", "dark forest": "floresta", "materia escura": "materia", "dark matter": "materia", "asimov": "multivac", "ultima pergunta": "multivac", "a ultima pergunta": "multivac", "last question": "multivac", seti: "contato", contact: "contato", vega: "contato"});
 
 function tema(nome) {
   if (!Object.hasOwn(temas, nome)) return "temas: " + Object.keys(temas).join(", ");
   raiz.removeAttribute("style"); raiz.style.colorScheme = nome === "claro" ? "light" : "dark";
   for (const [k, v] of Object.entries(temas[nome])) raiz.style.setProperty(k, v);
   if (parado) ceu();
-  return "tema " + nome + " aplicado.";
+  return "Tema " + nome + " aplicado.";
 }
 function ir(id) {
   parar();
   const alvo = document.getElementById(id);
   alvo.scrollIntoView({behavior: parado ? "auto" : "smooth"});
   alvo.classList.add("destaque"); setTimeout(() => alvo.classList.remove("destaque"), 1800);
-  return "abrindo " + id + "...";
+  return "Abrindo " + id + "...";
 }
 function executar(texto) {
   let c = texto.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
@@ -755,13 +729,13 @@ function executar(texto) {
   let r;
   if (c === "ajuda") r = "ficção: " + Object.keys(ovos).join(", ") + "\npágina: " + Object.keys(modos).join(", ") + "\nvisual: tema [" + Object.keys(temas).join("|") + "]\nir até: " + secoes.join(", ") + "\nlinks: linkedin, github\nsistema: parar, limpar, reset";
   else if (Object.hasOwn(ovos, c)) { mostrar(...ovos[c]); r = ""; }
-  else if (Object.hasOwn(modos, c)) { parar(); restaurar(); raiz.removeAttribute("style"); modo = c; raiz.classList.add("m-" + c); modos[c](); focar(); r = "página alterada. digite reset para restaurar."; }
+  else if (Object.hasOwn(modos, c)) { parar(); restaurar(); raiz.removeAttribute("style"); modo = c; raiz.classList.add("m-" + c); modos[c](); focar(); r = "Página alterada. Digite reset para restaurar."; }
   else if (secoes.includes(c)) r = ir(c);
   else if (c.startsWith("tema")) r = tema(c.slice(5));
-  else if (Object.hasOwn(links, c)) { r = "abrindo " + c + "..."; window.open(links[c], "_blank", "noopener"); }
-  else if (c === "parar") { parar(); restaurar(); r = "efeito encerrado."; }
-  else if (c === "reset") { parar(); restaurar(); raiz.removeAttribute("style"); if (parado) ceu(); r = "site restaurado."; }
-  else r = "comando não encontrado. Tente: ajuda";
+  else if (Object.hasOwn(links, c)) { r = "Abrindo " + c + "..."; window.open(links[c], "_blank", "noopener"); }
+  else if (c === "parar") { parar(); restaurar(); r = "Efeito encerrado."; }
+  else if (c === "reset") { parar(); restaurar(); raiz.removeAttribute("style"); if (parado) ceu(); r = "Site restaurado."; }
+  else r = "Comando não encontrado. Tente: ajuda";
   saida.textContent += "\n$ " + c + (r ? "\n" + r : "");
   saida.scrollTop = saida.scrollHeight;
 }
